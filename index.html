@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz CPC 47 - Professor Moreira</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef6ff;color:#111}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:#fff}
+.header{background:#0b4f8a;color:#fff;padding:16px;text-align:center}
+.header h1{font-size:22px;margin:0 0 6px}
+.header p{margin:3px 0;font-size:14px}
+.card{margin:14px;padding:16px;border-radius:18px;background:#f7fbff;box-shadow:0 3px 10px #0002}
+.badge{display:inline-block;background:#ffd22e;color:#001f3f;border-radius:999px;padding:6px 12px;font-weight:700;margin-bottom:10px}
+.question{font-size:18px;line-height:1.45;text-align:justify}
+.options button{width:100%;display:block;margin:10px 0;padding:13px;border:2px solid #0b4f8a;border-radius:14px;background:white;font-size:17px;text-align:left;cursor:pointer}
+.options button.correct{background:#d8f8df;border-color:#168a38}
+.options button.wrong{background:#ffdada;border-color:#c53030}
+.comment{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#fff3cd;border-left:6px solid #ffbf00;font-size:17px;line-height:1.4}
+.nav{display:flex;gap:8px;padding:14px;position:sticky;bottom:0;background:#fff}
+.nav button{flex:1;padding:12px;border:0;border-radius:12px;background:#0b4f8a;color:#fff;font-size:15px;font-weight:700}
+.nav button.restart{background:#d62828}
+.footer{font-size:13px;text-align:center;color:#fff;background:#063b68;padding:12px}
+.start input{width:100%;padding:14px;margin:8px 0;border:2px solid #0b4f8a;border-radius:12px;font-size:17px}
+.start button,.sendScore{width:100%;padding:14px;margin-top:12px;border:0;border-radius:14px;background:#18a558;color:#fff;font-size:18px;font-weight:700}
+.warning{background:#fff3cd;border-left:6px solid #ffbf00;padding:10px;border-radius:10px;margin-top:10px;font-size:15px}
+.result{text-align:center;font-size:20px}
+.scoreBox{background:#e9f7ef;border:2px solid #18a558;border-radius:16px;padding:16px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>QUIZ CPC 47</h1>
+    <p>Receita de Contratos com Clientes</p>
+    <p>Curso de Contabilidade Professor Moreira</p>
+    <p>WhatsApp: 61 - 9 85323574</p>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="nav" id="nav">
+    <button onclick="prev()">Voltar</button>
+    <button onclick="next()">Avançar</button>
+    <button class="restart" onclick="restart()">Reiniciar</button>
+  </div>
+  <div class="footer">CFC na Palma da Mão • Professor Moreira</div>
+</div>
+
+<script>
+const professorWhats="5561985323574";
+
+const questions=[
+{q:`Em março de 2025, uma empresa organizadora de eventos vendeu 400 ingressos para um show que seria realizado em agosto de 2025, ao preço de R$250 cada, recebendo o valor integral no ato da venda. Em julho de 2025, em razão de problemas climáticos, o evento foi adiado para setembro de 2025, sem qualquer cobrança adicional aos clientes. Considere que todos os ingressos foram utilizados na nova data. De acordo com a NBC TG 47, a receita deve ser reconhecida no mês de:`,opts:["março.","julho.","agosto.","setembro."],ans:3,com:"A receita é reconhecida quando a obrigação de desempenho é satisfeita. Como o show foi realizado em setembro, a receita deve ser reconhecida em setembro."},
+{q:`Em fevereiro de 2026, um hotel vendeu 150 pacotes turísticos para utilização durante as férias de julho, recebendo integralmente o pagamento na data da contratação. Em razão de uma reforma, os hóspedes somente puderam utilizar os pacotes em agosto, sem custo adicional. Segundo a NBC TG 47, a receita deve ser reconhecida no mês de:`,opts:["fevereiro.","julho.","agosto.","dezembro."],ans:2,com:"O recebimento antecipado não é receita. Enquanto o serviço não é prestado, há passivo contratual. A receita nasce em agosto, quando a hospedagem ocorre."},
+{q:`Uma empresa de cursos on-line vendeu, em janeiro de 2026, 500 assinaturas anuais de sua plataforma por R$1.200 cada, recebendo o valor integral no ato da contratação. O acesso iniciou-se em fevereiro de 2026 e permaneceu disponível durante doze meses. Segundo a NBC TG 47, a receita deverá ser reconhecida:`,opts:["integralmente em janeiro.","integralmente em fevereiro.","proporcionalmente ao longo da prestação do serviço.","apenas ao término dos doze meses."],ans:2,com:"Como o serviço é prestado continuamente, a obrigação de desempenho é satisfeita ao longo do tempo. A receita deve ser apropriada mês a mês."},
+{q:`Em novembro de 2025, uma academia comercializou planos anuais de treinamento físico, recebendo integralmente o valor correspondente. Os alunos iniciaram suas atividades em janeiro de 2026. Conforme a NBC TG 47, o valor recebido em novembro de 2025 deve ser contabilizado inicialmente como:`,opts:["Receita de Serviços.","Receita Financeira.","Receita Diferida / Passivo Contratual.","Reserva de Capital."],ans:2,com:"Antes da prestação do serviço, a entidade tem obrigação perante o cliente. Por isso, registra passivo contratual, e não receita."},
+{q:`Uma empresa especializada em manutenção industrial celebrou contrato para realizar uma revisão completa em uma fábrica durante setembro de 2025. O cliente efetuou o pagamento integral em julho de 2025. A manutenção foi concluída em setembro de 2025. Segundo a NBC TG 47, a receita deverá ser reconhecida:`,opts:["em julho, quando ocorreu o recebimento.","em agosto, por anteceder a execução.","em setembro, quando a obrigação foi satisfeita.","no encerramento do exercício social."],ans:2,com:"A receita é reconhecida quando o serviço é prestado. A manutenção foi concluída em setembro; logo, a receita é de setembro."},
+{q:`Em abril de 2026, uma empresa de cruzeiros marítimos vendeu 300 pacotes turísticos para uma viagem programada para dezembro de 2026, por R$8.000 cada, recebendo integralmente o pagamento. Todos os passageiros realizaram a viagem em dezembro. A receita deve ser reconhecida em:`,opts:["abril.","novembro.","dezembro.","janeiro de 2027."],ans:2,com:"A obrigação de desempenho é a realização do cruzeiro. Como a viagem ocorreu em dezembro, a receita é reconhecida em dezembro."},
+{q:`Em janeiro de 2026, uma escola de idiomas recebeu R$96.000 pela venda de 80 cursos anuais de inglês, cujas aulas começaram em fevereiro de 2026 e terminarão em janeiro de 2027. Segundo a NBC TG 47, a receita deverá ser reconhecida:`,opts:["integralmente em janeiro de 2026.","integralmente em fevereiro de 2026.","proporcionalmente durante o período das aulas.","somente em janeiro de 2027."],ans:2,com:"O serviço educacional é prestado ao longo do tempo. A receita deve acompanhar a prestação das aulas."},
+{q:`Uma empresa de manutenção de elevadores firmou contrato anual com um condomínio em março de 2026. O valor total de R$120.000 foi recebido integralmente na assinatura. Os serviços serão executados mensalmente entre abril de 2026 e março de 2027. O valor recebido em março deverá ser registrado inicialmente como:`,opts:["Receita de Serviços.","Receita Financeira.","Passivo Contratual / Receita Antecipada.","Reserva de Lucros."],ans:2,com:"Como os serviços ainda serão prestados, o recebimento inicial representa obrigação com o cliente, isto é, passivo contratual."},
+{q:`Em agosto de 2026, uma empresa desenvolvedora de softwares vendeu licença de uso válida por três anos, recebendo pagamento integral na assinatura. O cliente passou a utilizar o sistema imediatamente, com direito a atualizações e suporte técnico durante todo o período. Segundo a NBC TG 47, a receita deverá ser reconhecida:`,opts:["integralmente na assinatura.","proporcionalmente durante a vigência do contrato.","apenas ao final dos três anos.","somente quando o cliente solicitar suporte."],ans:1,com:"Como há obrigação contínua de fornecer acesso, atualizações e suporte, a receita é reconhecida ao longo do período contratual."},
+{q:`Em maio de 2026, uma empresa promotora de congressos vendeu 600 inscrições para um congresso nacional de Contabilidade, recebendo pagamento integral no ato da inscrição. Por problemas logísticos, o evento foi transferido de setembro para outubro de 2026. A receita deverá ser reconhecida no mês de:`,opts:["maio.","setembro.","outubro.","dezembro."],ans:2,com:"O congresso é a obrigação de desempenho. Como foi realizado em outubro, é nesse mês que a receita deve ser reconhecida."}
+];
+
+let unlocked=localStorage.getItem("quiz_cpc47_unlocked")==="yes";
+let aluno=localStorage.getItem("quiz_cpc47_nome")||"";
+let zap=localStorage.getItem("quiz_cpc47_zap")||"";
+let i=Number(localStorage.getItem("quiz_cpc47_i")||0);
+let score=Number(localStorage.getItem("quiz_cpc47_score")||0);
+let answered=JSON.parse(localStorage.getItem("quiz_cpc47_answered")||"{}");
+
+function startScreen(){
+ document.getElementById("nav").style.display="none";
+ document.getElementById("quiz").innerHTML=`
+ <div class="card start">
+   
+   <h2>Antes de começar</h2>
+   <p>Preencha seu nome e WhatsApp. Depois clique no botão para enviar ao Professor Moreira e liberar o quiz.</p>
+   <input id="nome" placeholder="Seu nome completo">
+   <input id="whats" placeholder="Seu WhatsApp com DDD">
+   <button onclick="unlock()">Enviar WhatsApp e Liberar Quiz</button>
+   
+ </div>`;
+}
+
+function unlock(){
+ const n=document.getElementById("nome").value.trim();
+ const w=document.getElementById("whats").value.trim();
+ if(n.length<3 || w.length<8){alert("Preencha nome e WhatsApp corretamente.");return;}
+ aluno=n; zap=w;
+ localStorage.setItem("quiz_cpc47_nome",aluno);
+ localStorage.setItem("quiz_cpc47_zap",zap);
+ localStorage.setItem("quiz_cpc47_unlocked","yes");
+ unlocked=true;
+ const msg=`Professor Moreira, meu nome é ${aluno}, WhatsApp ${zap}. Estou iniciando o Quiz CPC 47.`;
+ window.open(`https://wa.me/${professorWhats}?text=${encodeURIComponent(msg)}`,"_blank");
+ render();
+}
+
+function render(){
+ if(!unlocked){startScreen();return;}
+ document.getElementById("nav").style.display="flex";
+ const box=document.getElementById("quiz");
+ if(i>=questions.length){
+   const perc=Math.round((score/questions.length)*100);
+   let nivel = perc>=80 ? "Excelente desempenho!" : perc>=60 ? "Bom desempenho, revise os comentários." : "Revise o conteúdo e tente novamente.";
+   box.innerHTML=`<div class="card result">
+     <h2>Resultado Final</h2>
+     <div class="scoreBox">
+       <p><b>Aluno:</b> ${aluno}</p>
+       <p><b>WhatsApp:</b> ${zap}</p>
+       <p><b>Acertos:</b> ${score} de ${questions.length}</p>
+       <p><b>Percentual:</b> ${perc}%</p>
+       <p><b>${nivel}</b></p>
+     </div>
+     <button class="sendScore" onclick="sendScore()">Enviar meu escore pelo WhatsApp</button>
+   </div>`;
+   localStorage.setItem("quiz_cpc47_i",i);
+   return;
+ }
+ const x=questions[i];
+ box.innerHTML=`<div class="card"><div class="badge">QUESTÃO ${String(i+1).padStart(2,'0')} / 10</div><div class="question">${x.q}</div><div class="options">${x.opts.map((o,k)=>`<button onclick="answer(${k})" id="op${k}">(${String.fromCharCode(65+k)}) ${o}</button>`).join("")}</div><div class="comment" id="comment"><b>Comentário:</b><br>${x.com}</div></div>`;
+ if(answered[i]!==undefined){showAnswer(answered[i])}
+ localStorage.setItem("quiz_cpc47_i",i);
+}
+
+function answer(k){
+ if(answered[i]!==undefined)return;
+ answered[i]=k;
+ if(k===questions[i].ans)score++;
+ localStorage.setItem("quiz_cpc47_score",score);
+ localStorage.setItem("quiz_cpc47_answered",JSON.stringify(answered));
+ showAnswer(k);
+}
+function showAnswer(k){
+ const ans=questions[i].ans;
+ for(let j=0;j<4;j++){
+   let b=document.getElementById("op"+j);
+   if(!b) continue;
+   if(j===ans)b.classList.add("correct");
+   if(j===k && k!==ans)b.classList.add("wrong");
+ }
+ document.getElementById("comment").style.display="block";
+}
+function next(){ if(unlocked && i<questions.length){i++; render()} }
+function prev(){ if(unlocked && i>0){i--; render()} }
+function restart(){
+ localStorage.removeItem("quiz_cpc47_i");
+ localStorage.removeItem("quiz_cpc47_score");
+ localStorage.removeItem("quiz_cpc47_answered");
+ i=0;score=0;answered={};
+ render();
+}
+function sendScore(){
+ const perc=Math.round((score/questions.length)*100);
+ const msg=`Professor Moreira, terminei o Quiz CPC 47.%0AAluno: ${aluno}%0AWhatsApp: ${zap}%0AAcertos: ${score} de ${questions.length}%0APercentual: ${perc}%25`;
+ window.open(`https://wa.me/${professorWhats}?text=${msg}`,"_blank");
+}
+render();
+</script>
+</body>
+</html>
